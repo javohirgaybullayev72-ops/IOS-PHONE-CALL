@@ -3,6 +3,7 @@ package uz.ios26.dialer
 import android.content.Context
 import android.provider.CallLog
 import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Phone
 
 data class Contact(val name: String, val number: String, val starred: Boolean)
 data class CallItem(val number: String, val name: String?, val type: Int, val date: Long, val duration: Long)
@@ -11,12 +12,11 @@ fun digits(s: String) = s.filter(Char::isDigit)
 
 object Repo {
     fun contacts(ctx: Context): List<Contact> = try {
-        val p = ContactsContract.CommonDataKinds.Phone
         val out = mutableListOf<Contact>()
         ctx.contentResolver.query(
-            p.CONTENT_URI,
-            arrayOf(p.DISPLAY_NAME, p.NUMBER, p.STARRED),
-            null, null, "${p.DISPLAY_NAME} COLLATE LOCALIZED ASC"
+            Phone.CONTENT_URI,
+            arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER, Phone.STARRED),
+            null, null, "${Phone.DISPLAY_NAME} COLLATE LOCALIZED ASC"
         )?.use { c ->
             while (c.moveToNext()) {
                 out.add(Contact(c.getString(0) ?: "", c.getString(1) ?: "", c.getInt(2) == 1))
@@ -29,11 +29,13 @@ object Repo {
 
     fun calls(ctx: Context): List<CallItem> = try {
         val out = mutableListOf<CallItem>()
-        val k = CallLog.Calls
         ctx.contentResolver.query(
-            k.CONTENT_URI,
-            arrayOf(k.NUMBER, k.CACHED_NAME, k.TYPE, k.DATE, k.DURATION),
-            null, null, "${k.DATE} DESC"
+            CallLog.Calls.CONTENT_URI,
+            arrayOf(
+                CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE,
+                CallLog.Calls.DATE, CallLog.Calls.DURATION
+            ),
+            null, null, "${CallLog.Calls.DATE} DESC"
         )?.use { c ->
             var n = 0
             while (c.moveToNext() && n < 150) {

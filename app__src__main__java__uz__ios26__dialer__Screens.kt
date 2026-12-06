@@ -64,6 +64,7 @@ fun Title(text: String, sub: String? = null) {
 }
 
 /* ---------------- Klaviatura ---------------- */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DialerScreen(number: String, onNumber: (String) -> Unit, contacts: List<Contact>) {
     val ctx = LocalContext.current
