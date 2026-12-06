@@ -49,6 +49,10 @@
             android:excludeFromRecents="true"
             android:taskAffinity="" />
 
+        <receiver
+            android:name=".CallActionReceiver"
+            android:exported="false" />
+
         <service
             android:name=".CallService"
             android:exported="true"

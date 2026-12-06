@@ -70,7 +70,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(tick: Int, incoming: String) {
     val ctx = LocalContext.current
-    val c = LocalIos.current
     var tab by remember { mutableIntStateOf(3) }
     var number by remember { mutableStateOf("") }
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
@@ -91,8 +90,13 @@ fun App(tick: Int, incoming: String) {
                 0 -> FavoritesScreen(contacts) { selected = it }
                 1 -> RecentsScreen(calls, contacts)
                 2 -> ContactsScreen(contacts) { selected = it }
-                3 -> DialerScreen(number, { number = it }, contacts)
-                else -> VoicemailScreen()
+                else -> DialerScreen(
+                    number,
+                    onKey = { number += it },
+                    onBackspace = { number = number.dropLast(1) },
+                    onClear = { number = "" },
+                    contacts = contacts
+                )
             }
         }
         TabBar(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
