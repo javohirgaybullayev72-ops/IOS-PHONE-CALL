@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Voicemail
@@ -264,7 +265,7 @@ fun FavoritesScreen(contacts: List<Contact>, onOpen: (Contact) -> Unit) {
 /* ---------------- So'nggilar (+ ovozli pochta) ---------------- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RecentsScreen(calls: List<CallItem>, contacts: List<Contact>) {
+fun RecentsScreen(calls: List<CallItem>, contacts: List<Contact>, onRecordings: () -> Unit) {
     val ctx = LocalContext.current
     val c = LocalIos.current
     var tick by remember { mutableIntStateOf(0) }
@@ -283,6 +284,18 @@ fun RecentsScreen(calls: List<CallItem>, contacts: List<Contact>) {
                     Icon(Icons.Filled.Voicemail, null, tint = Blue, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(14.dp))
                     Text("Ovozli pochta", fontSize = 17.sp, color = c.text, fontWeight = FontWeight.Medium)
+                }
+            }
+            item {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
+                        .liquid(RoundedCornerShape(22.dp)).clickable { onRecordings() }
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.FiberManualRecord, null, tint = Red, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Text("Qo'ng'iroq yozuvlari", fontSize = 17.sp, color = c.text, fontWeight = FontWeight.Medium)
                 }
             }
             if (calls.isEmpty()) {

@@ -42,6 +42,7 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         CallManager.clear(call)
+        Recorder.stop()
         getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
     }
 

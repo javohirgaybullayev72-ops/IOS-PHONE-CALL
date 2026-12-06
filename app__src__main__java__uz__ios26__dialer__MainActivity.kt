@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -38,7 +39,8 @@ class MainActivity : ComponentActivity() {
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.READ_PHONE_STATE
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.RECORD_AUDIO
         )
         if (Build.VERSION.SDK_INT >= 33) need.add(Manifest.permission.POST_NOTIFICATIONS)
         val missing = need.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
@@ -75,6 +77,8 @@ fun App(tick: Int, incoming: String) {
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
     var calls by remember { mutableStateOf(emptyList<CallItem>()) }
     var selected by remember { mutableStateOf<Contact?>(null) }
+    var showRec by remember { mutableStateOf(false) }
+    BackHandler(enabled = showRec) { showRec = false }
 
     LaunchedEffect(tick) {
         contacts = withContext(Dispatchers.IO) { Repo.contacts(ctx) }
@@ -88,7 +92,7 @@ fun App(tick: Int, incoming: String) {
         Box(Modifier.fillMaxSize().statusBarsPadding()) {
             when (tab) {
                 0 -> FavoritesScreen(contacts) { selected = it }
-                1 -> RecentsScreen(calls, contacts)
+                1 -> RecentsScreen(calls, contacts) { showRec = true }
                 2 -> ContactsScreen(contacts) { selected = it }
                 else -> DialerScreen(
                     number,
@@ -101,5 +105,6 @@ fun App(tick: Int, incoming: String) {
         }
         TabBar(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
         selected?.let { ContactCard(it) { selected = null } }
+        if (showRec) RecordingsScreen { showRec = false }
     }
 }

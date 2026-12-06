@@ -3,6 +3,7 @@ package uz.ios26.dialer
 import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import android.telecom.Call
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call as CallIcon
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
@@ -195,6 +197,8 @@ fun ActiveScreen(name: String, state: Int) {
     val c = LocalIos.current
     val muted by CallManager.muted
     val speaker by CallManager.speaker
+    val recording by Recorder.active
+    val ctx = LocalContext.current
     var hold by remember { mutableStateOf(false) }
     var pad by remember { mutableStateOf(false) }
     val secs by produceState(0L, state) {
@@ -223,16 +227,32 @@ fun ActiveScreen(name: String, state: Int) {
             Spacer(Modifier.height(10.dp))
             Text("Yashirish", color = Blue, fontSize = 17.sp, modifier = Modifier.clickable { pad = false }.padding(10.dp))
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 CircleBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "ovozsiz", muted) { CallManager.mute(!muted) }
                 CircleBtn(Icons.Filled.VolumeUp, "karnay", speaker) { CallManager.speaker(!speaker) }
+                CircleBtn(Icons.Filled.Dialpad, "klaviatura", false) { pad = true }
             }
             Spacer(Modifier.height(22.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 CircleBtn(if (hold) Icons.Filled.PlayArrow else Icons.Filled.Pause, "kutish", hold) {
                     hold = !hold; CallManager.hold(hold)
                 }
-                CircleBtn(Icons.Filled.Dialpad, "klaviatura", false) { pad = true }
+                CircleBtn(
+                    Icons.Filled.FiberManualRecord,
+                    if (recording) "yozilmoqda" else "yozish",
+                    recording
+                ) {
+                    if (recording) {
+                        Recorder.stop()
+                        Toast.makeText(ctx, "Yozuv saqlandi", Toast.LENGTH_SHORT).show()
+                    } else if (Recorder.start(ctx, name)) {
+                        val msg = if (Recorder.fullCall) "Yozish boshlandi"
+                        else "Yozish boshlandi. Ikkala ovoz yozilishi uchun karnayni yoqing"
+                        Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(ctx, "Yozib bo'lmadi (mikrofon ruxsatini tekshiring)", Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
         Spacer(Modifier.height(28.dp))
