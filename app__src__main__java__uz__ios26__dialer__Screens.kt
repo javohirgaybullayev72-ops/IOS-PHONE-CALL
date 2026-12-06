@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sms
@@ -88,7 +89,8 @@ fun DialerScreen(
     val ctx = LocalContext.current
     val c = LocalIos.current
     val d = digits(number)
-    val match = if (d.length >= 3) contacts.firstOrNull { digits(it.number).contains(d) } else null
+    val matches = if (d.length >= 2) contacts.filter { digits(it.number).contains(d) } else emptyList()
+    var showMatches by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().padding(bottom = 96.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -99,7 +101,21 @@ fun DialerScreen(
             fontWeight = FontWeight.Light, maxLines = 1, textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
-        Text(match?.name ?: " ", fontSize = 16.sp, color = c.sub, modifier = Modifier.height(24.dp))
+        Box(Modifier.height(44.dp), Alignment.Center) {
+            if (matches.isNotEmpty()) {
+                Row(
+                    Modifier.widthIn(max = 320.dp).liquid(RoundedCornerShape(22.dp))
+                        .clickable { showMatches = true }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        matches.first().name + if (matches.size > 1) "  +" + (matches.size - 1) else "",
+                        fontSize = 16.sp, color = c.text, maxLines = 1, modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Icon(Icons.Filled.KeyboardArrowRight, null, tint = c.sub, modifier = Modifier.size(24.dp))
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         KeyGrid(72.dp, onKey)
         Spacer(Modifier.height(14.dp))
@@ -118,6 +134,26 @@ fun DialerScreen(
             }
         }
         Spacer(Modifier.weight(0.3f))
+    }
+    if (showMatches && matches.isNotEmpty()) {
+        Dialog(onDismissRequest = { showMatches = false }) {
+            Surface(shape = RoundedCornerShape(28.dp), color = c.sheet) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
+                    Text(
+                        matches.size.toString() + " ta kontakt", fontSize = 15.sp, color = c.sub,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 22.dp, bottom = 6.dp)
+                    )
+                    LazyColumn(Modifier.heightIn(max = 380.dp)) {
+                        items(matches) { ct ->
+                            ContactRow(ct.name, ct.number) {
+                                showMatches = false
+                                placeCall(ctx, ct.number)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

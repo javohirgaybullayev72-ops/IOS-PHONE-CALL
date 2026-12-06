@@ -72,12 +72,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(tick: Int, incoming: String) {
     val ctx = LocalContext.current
-    var tab by remember { mutableIntStateOf(3) }
+    var tab by remember { mutableIntStateOf(2) }   // 0 so'nggilar, 1 kontaktlar, 2 klaviatura
     var number by remember { mutableStateOf("") }
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
     var calls by remember { mutableStateOf(emptyList<CallItem>()) }
     var selected by remember { mutableStateOf<Contact?>(null) }
     var showRec by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
     BackHandler(enabled = showRec) { showRec = false }
 
     LaunchedEffect(tick) {
@@ -85,15 +86,14 @@ fun App(tick: Int, incoming: String) {
         calls = withContext(Dispatchers.IO) { Repo.calls(ctx) }
     }
     LaunchedEffect(incoming) {
-        if (incoming.isNotEmpty()) { number = incoming; tab = 3 }
+        if (incoming.isNotEmpty()) { number = incoming; tab = 2 }
     }
 
     Box(Modifier.fillMaxSize().screenBg()) {
         Box(Modifier.fillMaxSize().statusBarsPadding()) {
             when (tab) {
-                0 -> FavoritesScreen(contacts) { selected = it }
-                1 -> RecentsScreen(calls, contacts) { showRec = true }
-                2 -> ContactsScreen(contacts) { selected = it }
+                0 -> UnifiedCallsScreen(calls, contacts, onOpen = { selected = it }, onRecordings = { showRec = true })
+                1 -> ContactsScreen(contacts) { selected = it }
                 else -> DialerScreen(
                     number,
                     onKey = { number += it },
@@ -103,8 +103,9 @@ fun App(tick: Int, incoming: String) {
                 )
             }
         }
-        TabBar(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
-        selected?.let { ContactCard(it) { selected = null } }
+        FloatingTabBar(tab, { tab = it }, { showSearch = true }, Modifier.align(Alignment.BottomCenter))
+        if (showSearch) GlobalSearchOverlay(contacts, onOpen = { selected = it }, onClose = { showSearch = false })
+        selected?.let { ContactDetailScreen(it, calls) { selected = null } }
         if (showRec) RecordingsScreen { showRec = false }
     }
 }

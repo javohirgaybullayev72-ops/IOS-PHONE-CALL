@@ -243,17 +243,14 @@ fun ActiveScreen(name: String, state: Int) {
             KeyGrid(64.dp) { CallManager.dtmf(it) }
             Spacer(Modifier.height(10.dp))
             Text("Yashirish", color = Blue, fontSize = 17.sp, modifier = Modifier.clickable { pad = false }.padding(10.dp))
+            Spacer(Modifier.height(18.dp))
+            Box(
+                Modifier.size(76.dp).liquid(CircleShape, tint = Red).clickable { CallManager.hangup() },
+                Alignment.Center
+            ) { Icon(Icons.Filled.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                CircleBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "ovozsiz", muted) { CallManager.mute(!muted) }
                 CircleBtn(Icons.Filled.VolumeUp, "karnay", speaker) { CallManager.speaker(!speaker) }
-                CircleBtn(Icons.Filled.Dialpad, "klaviatura", false) { pad = true }
-            }
-            Spacer(Modifier.height(22.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                CircleBtn(if (hold) Icons.Filled.PlayArrow else Icons.Filled.Pause, "kutish", hold) {
-                    hold = !hold; CallManager.hold(hold)
-                }
                 CircleBtn(
                     Icons.Filled.FiberManualRecord,
                     if (recording) "yozilmoqda" else "yozish",
@@ -269,13 +266,24 @@ fun ActiveScreen(name: String, state: Int) {
                         startRec()
                     }
                 }
+                CircleBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "ovozsiz", muted) { CallManager.mute(!muted) }
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.Top) {
+                CircleBtn(if (hold) Icons.Filled.PlayArrow else Icons.Filled.Pause, "kutish", hold) {
+                    hold = !hold; CallManager.hold(hold)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(76.dp).liquid(CircleShape, tint = Red).clickable { CallManager.hangup() },
+                        Alignment.Center
+                    ) { Icon(Icons.Filled.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
+                    Spacer(Modifier.height(6.dp))
+                    Text("tugatish", fontSize = 13.sp, color = c.sub)
+                }
+                CircleBtn(Icons.Filled.Dialpad, "klaviatura", false) { pad = true }
             }
         }
-        Spacer(Modifier.height(28.dp))
-        Box(
-            Modifier.size(76.dp).liquid(CircleShape, tint = Red).clickable { CallManager.hangup() },
-            Alignment.Center
-        ) { Icon(Icons.Filled.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
         Spacer(Modifier.height(14.dp))
     }
 }
