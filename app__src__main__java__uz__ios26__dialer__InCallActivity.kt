@@ -1,6 +1,10 @@
 package uz.ios26.dialer
 
+import android.Manifest
 import android.app.KeyguardManager
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -201,6 +205,19 @@ fun ActiveScreen(name: String, state: Int) {
     val ctx = LocalContext.current
     var hold by remember { mutableStateOf(false) }
     var pad by remember { mutableStateOf(false) }
+    val startRec = {
+        if (Recorder.start(ctx, name)) {
+            val msg = if (Recorder.fullCall) "Yozish boshlandi"
+            else "Yozish boshlandi. Ikkala ovoz yozilishi uchun karnayni yoqing"
+            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(ctx, "Yozib bo'lmadi", Toast.LENGTH_LONG).show()
+        }
+    }
+    val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) startRec()
+        else Toast.makeText(ctx, "Mikrofon ruxsati berilmadi. Sozlamalar > Ilovalar > Telefon > Ruxsatlar", Toast.LENGTH_LONG).show()
+    }
     val secs by produceState(0L, state) {
         while (true) {
             val t = CallManager.call.value?.details?.connectTimeMillis ?: 0L
@@ -245,12 +262,10 @@ fun ActiveScreen(name: String, state: Int) {
                     if (recording) {
                         Recorder.stop()
                         Toast.makeText(ctx, "Yozuv saqlandi", Toast.LENGTH_SHORT).show()
-                    } else if (Recorder.start(ctx, name)) {
-                        val msg = if (Recorder.fullCall) "Yozish boshlandi"
-                        else "Yozish boshlandi. Ikkala ovoz yozilishi uchun karnayni yoqing"
-                        Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+                    } else if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        micPerm.launch(Manifest.permission.RECORD_AUDIO)
                     } else {
-                        Toast.makeText(ctx, "Yozib bo'lmadi (mikrofon ruxsatini tekshiring)", Toast.LENGTH_LONG).show()
+                        startRec()
                     }
                 }
             }
