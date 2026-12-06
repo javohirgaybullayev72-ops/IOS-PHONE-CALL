@@ -7,6 +7,8 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,9 +71,13 @@ fun RecordingsScreen(onBack: () -> Unit) {
     val c = LocalIos.current
     val fmt = remember { SimpleDateFormat("dd.MM.yyyy  HH:mm", Locale.getDefault()) }
     var files by remember {
-        mutableStateOf(Recorder.dir(ctx).listFiles()?.filter { it.isFile }?.sortedByDescending { it.lastModified() } ?: emptyList())
+        mutableStateOf(Recorder.dir(ctx).listFiles()?.filter { it.isFile && it.extension == "m4a" }?.sortedByDescending { it.lastModified() } ?: emptyList())
     }
     var playing by remember { mutableStateOf<File?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    fun reload() {
+        files = Recorder.dir(ctx).listFiles()?.filter { it.isFile && it.extension == "m4a" }?.sortedByDescending { it.lastModified() } ?: emptyList()
+    }
     val holder = remember { arrayOfNulls<MediaPlayer>(1) }
     var toSave by remember { mutableStateOf<File?>(null) }
     var picking by remember { mutableStateOf<File?>(null) }
@@ -157,6 +163,24 @@ fun RecordingsScreen(onBack: () -> Unit) {
             Text("Orqaga", color = Blue, fontSize = 17.sp)
         }
         Title("Yozuvlar", "Fayllar: Android/data/uz.ios26.dialer/files/Yozuvlar")
+        Text(
+            if (testing) "Yozilmoqda... 5 soniya gapiring" else "Sinov: 5 soniya yozib eshitish (qo'ng'iroqsiz)",
+            color = Blue, fontSize = 16.sp,
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp).clickable(enabled = !testing) {
+                stopPlay()
+                if (Recorder.start(ctx, "sinov")) {
+                    testing = true
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        Recorder.stop()
+                        testing = false
+                        reload()
+                        files.firstOrNull()?.let { play(it) }
+                    }, 5000)
+                } else {
+                    Toast.makeText(ctx, "Mikrofon ochilmadi (ruxsatni tekshiring)", Toast.LENGTH_LONG).show()
+                }
+            }
+        )
         if (files.isEmpty()) {
             Text("Hozircha yozuv yo'q", color = c.sub, modifier = Modifier.padding(32.dp))
         }
@@ -181,7 +205,9 @@ fun RecordingsScreen(onBack: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(label.ifEmpty { "Yozuv" }, fontSize = 17.sp, color = c.text, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(fmt.format(Date(f.lastModified())) + "  ·  " + (f.length() / 1024) + " KB", fontSize = 13.sp, color = c.sub)
+                        val pk = ctx.getSharedPreferences("peaks", android.content.Context.MODE_PRIVATE).getInt(f.name, -1)
+                        val pkTxt = when { pk < 0 -> ""; pk <= 2 -> "  ·  JIM (ovoz yozilmagan)"; else -> "  ·  ovoz bor ($pk)" }
+                        Text(fmt.format(Date(f.lastModified())) + "  ·  " + (f.length() / 1024) + " KB" + pkTxt, fontSize = 13.sp, color = c.sub)
                     }
                     Icon(
                         Icons.Filled.Download, null, tint = Blue,

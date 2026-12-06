@@ -108,6 +108,7 @@ object Recorder {
             }
             try { r.release() } catch (_: Exception) { }
             lastSilent = peak <= 2
+            try { app?.getSharedPreferences("peaks", Context.MODE_PRIVATE)?.edit()?.putInt(file?.name ?: "", peak)?.apply() } catch (_: Exception) { }
         }
         rec = null
         file = null
