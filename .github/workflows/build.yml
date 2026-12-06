@@ -19,6 +19,25 @@ jobs:
           mkdir -p "$(dirname "$t")"
           cp "$f" "$t"
         done
+    - name: Asosiy fayllar
+      run: |
+        cat > settings.gradle.kts <<'EOF'
+        pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+        dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+        rootProject.name = "IOS26Dialer"
+        include(":app")
+        EOF
+        cat > build.gradle.kts <<'EOF'
+        plugins {
+            id("com.android.application") version "8.5.2" apply false
+            id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+        }
+        EOF
+        cat > gradle.properties <<'EOF'
+        org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+        android.useAndroidX=true
+        kotlin.code.style=official
+        EOF
     - name: APK yigish
       run: gradle assembleDebug --no-daemon
     - uses: actions/upload-artifact@v4
