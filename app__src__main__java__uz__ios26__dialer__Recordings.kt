@@ -97,6 +97,8 @@ fun RecordingsScreen(onBack: () -> Unit) {
             val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             am.mode = AudioManager.MODE_NORMAL
             am.isSpeakerphoneOn = true
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) < max / 2) am.setStreamVolume(AudioManager.STREAM_MUSIC, (max * 0.7).toInt(), 0)
             val mp = MediaPlayer()
             mp.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -130,7 +132,7 @@ fun RecordingsScreen(onBack: () -> Unit) {
                     val ok = saveToRecorder(ctx, f)
                     Toast.makeText(
                         ctx,
-                        if (ok) "Diktafonga saqlandi" else "Saqlab bo'lmadi",
+                        if (ok) "Saqlandi. Fayllar > " + (if (Build.VERSION.SDK_INT >= 31) "Recordings/Telefon" else "Music/Diktafon") else "Saqlab bo'lmadi",
                         Toast.LENGTH_LONG
                     ).show()
                 }) { Text("Diktafonga") }

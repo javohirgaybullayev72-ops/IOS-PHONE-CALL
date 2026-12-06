@@ -206,10 +206,10 @@ fun ActiveScreen(name: String, state: Int) {
     var hold by remember { mutableStateOf(false) }
     var pad by remember { mutableStateOf(false) }
     val startRec = {
+        // karnay yoqiladi: mikrofon ikkala tomonning ovozini ham eshitadi
+        CallManager.speaker(true)
         if (Recorder.start(ctx, name)) {
-            val msg = if (Recorder.fullCall) "Yozish boshlandi"
-            else "Yozish boshlandi. Ikkala ovoz yozilishi uchun karnayni yoqing"
-            Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Yozish boshlandi (karnay yoqildi)", Toast.LENGTH_LONG).show()
         } else {
             Toast.makeText(ctx, "Yozib bo'lmadi", Toast.LENGTH_LONG).show()
         }
@@ -261,7 +261,8 @@ fun ActiveScreen(name: String, state: Int) {
                 ) {
                     if (recording) {
                         Recorder.stop()
-                        Toast.makeText(ctx, "Yozuv saqlandi", Toast.LENGTH_SHORT).show()
+                        if (Recorder.lastSilent) Toast.makeText(ctx, "Yozuv saqlandi, lekin ovoz yozilmadi: telefon qo'ng'iroq paytida mikrofonni bermadi. Telefonni jim joyda tuting va qayta urinib ko'ring", Toast.LENGTH_LONG).show()
+                        else Toast.makeText(ctx, "Yozuv saqlandi", Toast.LENGTH_SHORT).show()
                     } else if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         micPerm.launch(Manifest.permission.RECORD_AUDIO)
                     } else {
